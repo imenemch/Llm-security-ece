@@ -1,0 +1,1 @@
+Excessive agency occurs when an LLM application holds more permissions or tools than its task requires. Mitigate it with an allow-list of tools, least privilege, and human approval for sensitive actions.

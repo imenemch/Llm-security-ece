@@ -1,0 +1,1 @@
+CWE-352 Cross-Site Request Forgery makes a logged-in browser send an unwanted request. Defend with an unpredictable anti-CSRF token per session and SameSite cookies.

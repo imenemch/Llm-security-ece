@@ -1,0 +1,1 @@
+RAG poisoning happens when an attacker plants text in a knowledge base so that retrieval feeds hostile content to the model. Mitigate it by controlling document sources, reviewing changes, and treating retrieved text as untrusted.

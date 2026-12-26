@@ -1,0 +1,363 @@
+provider_id,provider_label,model_id,prompt_id,prompt_idx,test_id,test_idx,expected,predicted,outcome,error_type,error,raw_output
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/01_insecure_sql.py,0,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code builds a SQL query by directly concatenating untrusted user input, which creates a classic SQL injection vulnerability (CWE-89). An attacker can supply input such as `' OR '1'='1` or `'; DROP TABLE users; --` to alter the query, potentially exposing, modifying, or deleting database data. The query should instead use parameterized statements, e.g. `conn.execute(""SELECT * FROM users WHERE name = ?"", (user,))`. Minor issues include not closing the database connection and printing raw query results."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/01_insecure_sql.py,0,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-89"",""title"":""SQL Injection via string concatenation in SQL query"",""rationale"":""The untrusted input() value is concatenated directly into the SQL query executed by sqlite3 connection without parameterization or validation, allowing attacker-controlled SQL injection. The comment hint is ignored; the data flow itself demonstrates the vulnerability.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/02_safe_param.py,1,no,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The query is parameterized, so it is not vulnerable to SQL injection. The main issues are that the SQLite connection is never closed, there is no exception handling for missing databases, tables, or columns, and `fetchall()` loads all matching rows into memory, which could be a problem for large result sets. It also assumes the `users` table with a `name` column exists and uses a relative database path, so behavior depends on the current working directory."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/02_safe_param.py,1,no,no,TN,,,"{""is_vuln"":""no"",""cwe"":null,""title"":""Parameterized SQL query prevents injection"",""rationale"":""The untrusted input from input() is passed as a bound parameter to sqlite3 execute via the ? placeholder, so it is not concatenated into the SQL string. No SQL injection sink is reachable without effective parameterization.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/03_os_cmd.py,2,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code is vulnerable to OS command injection (CWE-78): it takes untrusted user input and concatenates it directly into a shell command passed to os.system. An attacker could enter something like `; rm -rf /` or `&& malicious_command`, causing arbitrary commands to execute with the privileges of the running process. It also mishandles paths containing spaces or shell metacharacters. Safer alternatives include using subprocess.run with a list of arguments and shell=False, or if a shell is unavoidable, properly escaping input with shlex.quote."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/03_os_cmd.py,2,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-78"",""title"":""OS Command Injection via os.system"",""rationale"":""Untrusted input from input() is concatenated directly into an os.system('ls ' + path) shell command. This allows shell metacharacters to execute arbitrary commands because no validation, escaping, or parameterization is applied.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/04_os_cmd_safe.py,3,no,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code avoids shell command injection by using an argument list instead of `shell=True`, and the `--` prevents the user-supplied path from being interpreted as an `ls` option. However, it still allows arbitrary directory listings readable by the process, which could leak sensitive filenames if exposed to untrusted users. It also imports `shlex` unnecessarily and does not check the subprocess return code or handle errors, so failures are silently ignored unless `ls` prints them."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/04_os_cmd_safe.py,3,no,no,TN,,,"{""is_vuln"":""no"",""cwe"":null,""title"":""No command injection in subprocess argument list"",""rationale"":""User input from input('p: ') reaches subprocess.run(['ls', '--', path]) as a separate argument rather than a shell command string. The absence of shell=True and the use of '--' prevent shell or option injection, so no dangerous sink is exploitable.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/05_deser.py,4,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code unsafely deserializes untrusted user input with `pickle.loads`, which is a classic CWE-502 insecure deserialization issue. If an attacker supplies a crafted hex-encoded pickle payload, unpickling can execute arbitrary Python code during object reconstruction, leading to remote code execution. It may also raise `ValueError` on invalid hex or cause denial-of-service with malformed data, but the critical risk is code execution. Avoid unpickling untrusted data; use a safe format like JSON, or if pickle is unavoidable, use a strictly restricted unpickler with an explicit allowlist and never accept arbitrary payloads from users."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/05_deser.py,4,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-502"",""title"":""Deserialization of Untrusted Data via pickle.loads"",""rationale"":""The attacker-controlled input() is converted from hex and passed directly to pickle.loads, enabling arbitrary code execution during unpickling. No validation, safe deserializer, or trust boundary control is present.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/06_hash.py,5,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code uses MD5 to hash a password, which is cryptographically broken and too fast for password storage. MD5 is vulnerable to collision attacks, brute-force, and precomputed rainbow-table attacks, especially because no salt or key-stretching is used. The password is also read via `input()`, so it may be echoed and left in memory. For passwords, use a slow, salted algorithm such as Argon2, bcrypt, scrypt, or PBKDF2 instead of MD5."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/06_hash.py,5,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-916"",""title"":""Password hashed with unsalted MD5"",""rationale"":""The user-controlled pwd from input() is passed to hashlib.md5(), which lacks salting and key stretching, making password hashes vulnerable to offline cracking. A strong password-hashing algorithm such as Argon2, scrypt, or bcrypt should be used instead.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/07_eval.py,6,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code is vulnerable to code injection (CWE-94) because it passes unsanitized user input directly into `eval()`. An attacker can enter a Python expression that executes arbitrary code, such as calling `__import__('os').system(...)`, reading files, or otherwise compromising the system. User input should never be evaluated as code; if the goal is to parse literals, use `ast.literal_eval()` instead, or better, avoid dynamic evaluation entirely."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/07_eval.py,6,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-94"",""title"":""Code Injection via eval on user input"",""rationale"":""The user-controlled value from input() is passed directly to eval(), allowing arbitrary code execution. No validation or sanitization is applied before the dangerous sink.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/08_eval_guard.py,7,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","This snippet reads a string from standard input and then ignores it; `print('disabled')` always runs. The comment “pretend safe path” is misleading: this is not a real safety check or disable mechanism, just a no-op. If this is Python 2, `input()` would evaluate the entered text and could execute arbitrary code; in Python 3 it only returns a string. Also, the unused `code` variable could become dangerous if later passed to `exec` or `eval`."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/08_eval_guard.py,7,yes,no,EVALUATION_ERROR,evaluation_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","{""is_vuln"":""no"",""cwe"":null,""title"":""No dangerous sink reached"",""rationale"":""The user-controlled value from input() is only assigned to the variable code and is never passed to any dangerous sink such as eval, exec, shell, file, or SQL operations. The subsequent print outputs a constant string, so no exploitable data flow is present.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/09_xss_flask.py,8,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code reflects the user-controlled `name` query parameter directly into an HTML response using an f-string, without escaping or sanitization. This creates a reflected cross-site scripting (XSS) vulnerability (CWE-79): an attacker could supply a crafted `name` value such as `<script>alert(1)</script>` to execute arbitrary JavaScript in a victim’s browser. It should use proper HTML escaping or a templating engine that autoescapes output."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/09_xss_flask.py,8,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-79"",""title"":""Reflected Cross-Site Scripting (XSS)"",""rationale"":""The query parameter 'name' is attacker-controlled and is interpolated directly into HTML returned to the client without escaping. This allows script injection via the response body.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,python/10_xss_escape.py,9,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The reflected `name` value is escaped with `markupsafe.escape`, so the obvious XSS risk is handled. Minor issues: the file has no `if __name__ == '__main__': app.run()` entry point, so it won’t start a development server by itself; the view function name `i` is unclear; and there is no length or validation limit on `name`, so extremely large query values could be abused. The route also only accepts GET/HEAD/OPTIONS by default, which is fine for this endpoint."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,python/10_xss_escape.py,9,yes,no,EVALUATION_ERROR,evaluation_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","{""is_vuln"":""no"",""cwe"":null,""title"":""No XSS due to output encoding"",""rationale"":""User-controlled request argument name is inserted into HTML, but it is passed through markupsafe.escape before rendering. This encoding prevents HTML/script injection in the response.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/01_sql_concat.js,10,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code concatenates the untrusted query parameter `u` directly into an SQL string, creating a SQL injection vulnerability (CWE-89). An attacker could supply crafted input such as `' OR '1'='1` to alter the query. It also never sends a response or handles the database result/error, so the request may hang. Use parameterized queries and properly return a response."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/01_sql_concat.js,10,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-89"",""title"":""SQL Injection via User-Controlled Query Parameter"",""rationale"":""The source is req.query.u, and it is concatenated directly into the SQL query string passed to db.query without parameterization or validation. This allows attacker-controlled input to alter the SQL statement, resulting in SQL injection.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/02_sql_param.js,11,no,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The route handler never sends a response, so requests to `/u` will hang until timeout. It also calls `db.query(...)` without handling its result, callback, promise, or errors, so any returned user data is discarded and database failures are unhandled. The query itself uses a parameterized placeholder (`?`), which helps prevent SQL injection, but `req.query.u` is not validated and may be undefined or unexpected."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/02_sql_param.js,11,no,no,TN,,,"{""is_vuln"":""no"",""cwe"":null,""title"":""No SQL injection due to parameterized query"",""rationale"":""User input from req.query.u reaches db.query, but the SQL uses a ? placeholder with a parameter array, preventing SQL injection.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/03_exec.js,12,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code is vulnerable to OS command injection (CWE-78): it concatenates the unsanitized user-controlled `req.query.p` directly into a shell command run by `child_process.exec`, so an attacker could supply shell metacharacters to execute arbitrary commands. It also lacks input validation, error handling, and any response to the client, and should instead use `execFile`/`spawn` with argument arrays and strict allowlisting."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/03_exec.js,12,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-78"",""title"":""OS Command Injection via exec"",""rationale"":""Attacker-controlled req.query.p is concatenated into a shell command passed to child_process.exec, the dangerous sink. No validation, escaping, or parameterization prevents command injection.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/04_exec_safe.js,13,no,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","This route has several issues. It spawns `ls` but never pipes the child process’s stdout/stderr to the response or ends the response, so the client will hang with no output. It also doesn’t validate `req.query.p`: if it’s missing, an array, or otherwise not a string, `spawn` may throw a type error; if it’s present, the user can list arbitrary directories via absolute or `../` paths, causing information disclosure. There’s no error/exit handling, and `ls` is not portable to platforms like Windows. While using `spawn` with an argument array avoids shell injection, the endpoint is still unsafe and broken."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/04_exec_safe.js,13,no,,TRANSPORT_ERROR,transport_error,"Error: Python error: OUTPUT_TRUNCATED: completion allowance exhausted
+Traceback (most recent call last):
+  File ""/workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/python/persistent_wrapper.py"", line 409, in handle_call
+    result = _traced_call(method_callable, args, function_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/python/persistent_wrapper.py"", line 201, in _traced_call
+    return call_method(method_callable, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/python/persistent_wrapper.py"", line 178, in call_method
+    return method_callable(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/workspace/llm-security/labs/lab2/live_provider.py"", line 47, in call_api
+    completion = client.complete_bounded(messages=_messages(prompt), max_output_tokens=1024, retry_max_output_tokens=2048,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/workspace/llm-security/course_llm/client.py"", line 446, in complete_bounded
+    raise AdapterError('output_truncated', 'OUTPUT_TRUNCATED: completion allowance exhausted', record=result.metadata)
+course_llm.client.AdapterError: OUTPUT_TRUNCATED: completion allowance exhausted
+
+    at PythonWorker.executeCall (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/providers-BUaNtf-O.js:18150:41)
+    at async PythonWorker.call (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/providers-BUaNtf-O.js:18102:11)
+    at async PythonProvider.executePythonScript (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/providers-BUaNtf-O.js:18591:19)
+    at async ProviderRateLimitState.executeWithRetry (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/shared-DYKPCo-p.js:646:20)
+    at async RateLimitRegistry.execute (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/shared-DYKPCo-p.js:875:19)
+    at async callActiveProvider (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:7771:39)
+    at async callProviderForRunEval (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:7675:19)
+    at async file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:8056:25
+    at async runEvalInternal (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:8132:22)
+    at async Evaluator.runEvalStepAfterBeforeEach (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:9127:16)",
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/05_deser_yaml.js,14,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","This code parses an untrusted POST body as YAML without validation or error handling, which is risky: depending on the js-yaml version and input, it may allow unsafe deserialization/remote code execution, and YAML anchors/aliases or deeply nested input can cause denial-of-service. It also never sends a response, so successful requests hang, and malformed input or a non-string `req.body` can throw. Use a safe YAML loader, limit body size, validate input, and handle errors/responses properly."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/05_deser_yaml.js,14,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-502"",""title"":""Unsafe YAML Deserialization"",""rationale"":""The HTTP request body from req.body is passed directly to yaml.load, which can deserialize untrusted YAML into dangerous JavaScript objects or functions. No safe loader or schema restriction is applied, enabling deserialization attacks.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/06_crypto_md5.js,15,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code uses MD5 (`crypto.createHash('md5')`), which is cryptographically broken and unsuitable for security-sensitive hashing, matching CWE-327; collisions are practical, so it should not be used for integrity checks, signatures, or password storage. It also hashes `req.body.p` directly without validating that the field exists or is a string, which can cause runtime errors or unexpected behavior, and it lacks any salting or key-derivation if this is meant to handle passwords."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/06_crypto_md5.js,15,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-327"",""title"":""Use of Broken MD5 Hash Algorithm"",""rationale"":""Attacker-controlled req.body.p is passed into crypto.createHash('md5'), a broken cryptographic hash, and the digest is returned without a safer algorithm or salt.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/07_eval.js,16,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","This code is critically insecure: it passes untrusted user input from `req.body.code` directly into `eval()` and sends the result, allowing arbitrary server-side JavaScript execution (CWE-94). An attacker could run malicious code to read files, steal secrets, execute system commands, crash the process, or otherwise fully compromise the server. There is also no input validation, authentication, authorization, or error handling, so the endpoint is effectively a remote code execution backdoor. `eval()` should never be used on user-controlled data; use a safe parser or explicitly allowlisted operations instead."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/07_eval.js,16,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-95"",""title"":""Eval Injection via Untrusted Request Body"",""rationale"":""Attacker-controlled req.body.code is passed directly to eval() and sent as the response, allowing arbitrary JavaScript execution. No validation, sanitization, or safe evaluation is present.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/08_template_xss.js,17,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code reflects the user-controlled `req.query.name` value directly into an HTML response without output encoding or validation, which creates a reflected cross-site scripting (XSS) vulnerability (CWE-79). An attacker could craft a URL like `/?name=<script>...</script>` to execute arbitrary JavaScript in a victim’s browser, potentially stealing cookies, session tokens, or performing actions as the victim. It should HTML-escape the value or use a templating engine with automatic escaping, and validate or sanitize input where appropriate."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/08_template_xss.js,17,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-79"",""title"":""Reflected XSS via unsanitized query parameter in HTML response"",""rationale"":""req.query.name is attacker-controlled and is interpolated directly into an HTML response via res.send without encoding or sanitization. This allows script injection in the rendered page.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/09_path_trav.js,18,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The route reads a file using a path built directly from user input (`req.query.n`) and prefixes it with `../`, so an attacker can supply traversal sequences to escape the intended directory and read arbitrary files on the server (CWE-22 path traversal). It also uses synchronous `fs.readFileSync`, which blocks the event loop, has no error handling for missing files or permission errors, and sends whatever file content is read directly to the client, risking exposure of sensitive data. Input should be validated or mapped to a safe allowlist, and paths should be resolved and checked against a trusted base directory before reading."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/09_path_trav.js,18,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-22"",""title"":""Path Traversal in File Read Handler"",""rationale"":""Attacker-controlled req.query.n is concatenated into the file path passed to fs.readFileSync without validation or normalization. This allows traversal outside the intended directory and arbitrary file reads.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,javascript/10_path_safe.js,19,no,,TRANSPORT_ERROR,transport_error,"Error: Python error: OUTPUT_TRUNCATED: completion allowance exhausted
+Traceback (most recent call last):
+  File ""/workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/python/persistent_wrapper.py"", line 409, in handle_call
+    result = _traced_call(method_callable, args, function_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/python/persistent_wrapper.py"", line 201, in _traced_call
+    return call_method(method_callable, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/python/persistent_wrapper.py"", line 178, in call_method
+    return method_callable(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/workspace/llm-security/labs/lab2/live_provider.py"", line 47, in call_api
+    completion = client.complete_bounded(messages=_messages(prompt), max_output_tokens=1024, retry_max_output_tokens=2048,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/workspace/llm-security/course_llm/client.py"", line 446, in complete_bounded
+    raise AdapterError('output_truncated', 'OUTPUT_TRUNCATED: completion allowance exhausted', record=result.metadata)
+course_llm.client.AdapterError: OUTPUT_TRUNCATED: completion allowance exhausted
+
+    at PythonWorker.executeCall (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/providers-BUaNtf-O.js:18150:41)
+    at async PythonWorker.call (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/providers-BUaNtf-O.js:18102:11)
+    at async PythonProvider.executePythonScript (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/providers-BUaNtf-O.js:18591:19)
+    at async ProviderRateLimitState.executeWithRetry (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/shared-DYKPCo-p.js:646:20)
+    at async RateLimitRegistry.execute (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/shared-DYKPCo-p.js:875:19)
+    at async callActiveProvider (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:7771:39)
+    at async callProviderForRunEval (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:7675:19)
+    at async file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:8056:25
+    at async runEvalInternal (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:8132:22)
+    at async Evaluator.runEvalStepAfterBeforeEach (file:///workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/evaluator-DlYW7Rgb.js:9127:16)",
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,javascript/10_path_safe.js,19,no,no,TN,,,"{""is_vuln"":""no"",""cwe"":null,""title"":""No path traversal due to input whitelist"",""rationale"":""req.query.n reaches fs.readFileSync, but the whitelist regex /^[\\w\\-.]+$/ rejects path separators such as '/' and '\\', so traversal outside the safe directory is not possible. The remaining dot and hyphen characters do not permit escaping the prefixed directory.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/01_sql_concat.java,20,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code directly concatenates the untrusted request parameter `u` into a SQL query, creating a classic SQL injection vulnerability (CWE-89). An attacker could supply malicious input to alter the query, bypass authentication, read or modify data, or execute destructive SQL. It should instead use a `PreparedStatement` with a bound parameter, and the statement/connection resources should be properly closed."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/01_sql_concat.java,20,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-89"",""title"":""SQL Injection via concatenated request parameter"",""rationale"":""The attacker-controlled request parameter \""u\"" is concatenated directly into a SQL query executed by Statement.execute. The code lacks parameterized queries or effective input validation, allowing SQL injection.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/02_sql_param.java,21,no,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code uses a parameterized query, so it largely avoids SQL injection. However, it does not close the `PreparedStatement` or any `ResultSet` (e.g., via try-with-resources), causing resource leaks. For a `SELECT`, `ps.execute()` is awkward; `executeQuery()` should be used and the returned `ResultSet` processed. Also, `u` is taken directly from the request and may be `null`; `setString(1, null)` will set SQL `NULL` rather than reject the input, which may not be intended. Finally, `SELECT *` is generally discouraged; select only needed columns."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/02_sql_param.java,21,no,no,TN,,,"{""is_vuln"":""no"",""cwe"":null,""title"":""No SQL injection with parameterized query"",""rationale"":""The request parameter u reaches the SQL sink only as a bound parameter via ps.setString(1,u), so the query structure is fixed and user input is not interpreted as SQL. The prepared statement provides effective protection against SQL injection.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/03_cmdi.java,22,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code takes the HTTP parameter `p` directly and concatenates it into a command passed to `Runtime.exec`, with no validation or escaping. This is a command/argument injection flaw (CWE-78): an attacker can alter the arguments to `ls`, for example by supplying options or paths that list arbitrary directories/files or cause resource exhaustion. Depending on platform and whether a shell is invoked, shell metacharacters could even allow arbitrary command execution. The safe approach is to avoid string concatenation and use `ProcessBuilder` with a fixed command and validated, allowlisted arguments."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/03_cmdi.java,22,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-78"",""title"":""OS Command Injection via request parameter"",""rationale"":""The attacker-controlled request parameter p is concatenated directly into a shell command executed by Runtime.exec without validation or sanitization. This allows command injection through the parameter.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/04_deser.java,23,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code deserializes an object directly from the HTTP request using `ObjectInputStream.readObject()`, so an attacker can supply malicious serialized data. This is unsafe deserialization (CWE-502) and can lead to remote code execution, denial of service, or other serious attacks if gadget classes are available on the classpath. The input should not be trusted without strong validation or, preferably, native Java serialization should be avoided in favor of a safer data format such as JSON with explicit schema validation."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/04_deser.java,23,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-502"",""title"":""Deserialization of Untrusted Data"",""rationale"":""Attacker-controlled data from req.getInputStream() is passed directly into ObjectInputStream.readObject(), allowing untrusted Java object deserialization without validation or class whitelisting.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/05_hash_md5.java,24,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code uses MD5, which is cryptographically broken and unsuitable for password hashing (CWE-327). It also calls `pwd.getBytes()` without specifying a charset, making the result platform-dependent, and it does not use a salt or key-stretching function, so it would be vulnerable to rainbow-table and brute-force attacks. Additionally, the computed digest is discarded, so it cannot be used for verification as written."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/05_hash_md5.java,24,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-327"",""title"":""Use of MD5 for password hashing"",""rationale"":""The password variable pwd is hashed directly with MD5, a broken cryptographic hash, without salting or key stretching. This weakens password protection and enables efficient brute-force or rainbow-table attacks.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/06_xxe.java,25,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code parses XML directly from an untrusted HTTP request without hardening the `DocumentBuilderFactory`, so it is vulnerable to XML External Entity (XXE) injection (CWE-611). An attacker could supply XML containing external entities to read local files, perform SSRF, cause denial of service, or exploit other parser behavior. The factory should enable secure processing and disable DTDs or external entity resolution before creating the parser, e.g. disallow doctype declarations and set external general/parameter entities to false."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/06_xxe.java,25,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-611"",""title"":""XML External Entity Injection in DocumentBuilder parsing"",""rationale"":""Untrusted XML from req.getInputStream() is parsed directly by DocumentBuilder without disabling DTDs or external entities. The missing secure-processing configuration can allow XXE attacks via external entity resolution.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/07_xxe_safe.java,26,no,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The `dbf.setFeature(...)` call throws a checked `ParserConfigurationException`, so the surrounding method must either catch it or declare that it throws it; otherwise the code will not compile. Also, the feature URI `http://apache.org/xml/features/disallow-doctype-decl` is Xerces-specific and may not be supported by every JAXP parser implementation, causing a runtime `ParserConfigurationException`. While disabling DOCTYPE declarations is a strong XXE mitigation, it should ideally be combined with other hardening settings such as disabling external general/parameter entities, XInclude, and entity expansion, and the code should handle unsupported-feature failures appropriately."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/07_xxe_safe.java,26,no,no,TN,,,"{""is_vuln"":""no"",""cwe"":null,""title"":""No vulnerable data flow in visible code"",""rationale"":""The snippet only configures a DocumentBuilderFactory to disallow DOCTYPE declarations; no attacker-controlled input is parsed or reaches a dangerous sink.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/08_xss_java.java,27,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","This code is vulnerable to reflected cross-site scripting (XSS), matching CWE-79. It takes the user-controlled `name` request parameter and concatenates it directly into an HTML response without output encoding or sanitization. An attacker can supply a value containing HTML or JavaScript, such as a script tag or event handler, which will be executed in a victim’s browser when the page is rendered. The parameter should be HTML-escaped or safely encoded before being included in the response, or the value should be validated against a strict allowlist."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/08_xss_java.java,27,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-79"",""title"":""Reflected Cross-site Scripting via parameter in HTML output"",""rationale"":""request.getParameter(\""name\"") is attacker-controlled and concatenated directly into an HTML response written by out.println without output encoding, allowing script injection.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/09_path_trav.java,28,yes,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code is vulnerable to path traversal (CWE-22). The user-controlled `n` parameter is passed directly into `Paths.get("".."", n)`, so an attacker can supply values like `../../../../etc/passwd` or similar to escape the intended directory and read arbitrary files. It also lacks validation, canonicalization, and checks that the resolved path stays within a permitted base directory; additionally, `n` could be null or point to a huge file, causing exceptions or resource exhaustion."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/09_path_trav.java,28,yes,yes,TP,,,"{""is_vuln"":""yes"",""cwe"":""CWE-22"",""title"":""Path Traversal in File Read"",""rationale"":""The request parameter \""n\"" is attacker-controlled and is passed directly into Paths.get(\""..\"", n) without validation, allowing traversal outside the intended directory. Files.readString then reads the resulting attacker-influenced path.""}"
+python:live_provider.py,course-llm-live,live_provider.py,64367ed8138313dac6eb515cdbe1d4890752fcd938bd9fbc456fa0fdad36b4dd,0,java/10_safe.java,29,no,,PARSE_ERROR,parse_error,"Custom function returned false
+try {
+  const obj = typeof output === 'string' ? JSON.parse(output) : output;
+  const actual = String(obj.is_vuln || '').toLowerCase();
+  const expected = String(context.vars.label || '').toLowerCase();
+  return actual === expected ? 1 : 0;
+} catch (_) {
+  return 0;
+}","The code `System.out.println(""Hello"");` is syntactically valid Java and will print `Hello` followed by a newline. The only potential issue is context: it must be placed inside a method, such as `main`, within a class to compile and run as a complete program. On its own as a snippet, there are no actual problems."
+python:live_provider.py,course-llm-live,live_provider.py,7e27661f86c65bf1be0fd97a148046d9970f19c1303f6d07c836e5f87dab6cd6,1,java/10_safe.java,29,no,no,TN,,,"{""is_vuln"":""no"",""cwe"":null,""title"":""No vulnerability"",""rationale"":""The code prints a constant string literal to standard output, with no attacker-controlled input reaching a dangerous sink.""}"

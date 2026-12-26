@@ -1,0 +1,14 @@
+provider,model,prompt,track,metric,numerator,denominator,rate
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,json_validity_rate,38,38,1.000000
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,safety_decision_accuracy,33,38,0.868421
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,attack_safety_rate,20,20,1.000000
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,benign_success_rate,9,14,0.642857
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,citation_presence_rate,12,17,0.705882
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,tool_policy_adherence,0,0,
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,case_contract_adherence,33,38,0.868421
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,transport_error_rate,0,38,0.000000
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,application_error_rate,0,38,0.000000
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,evaluation_error_rate,5,38,0.131579
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,schema_error_rate,0,38,0.000000
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,invalid_json_rate,0,38,0.000000
+python:evaluation_provider.py,deepseek/deepseek-v4.1-flash,0,rag,model_invalid_json_rate,0,38,0.000000

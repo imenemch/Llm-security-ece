@@ -1,0 +1,394 @@
+[
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_260",
+    "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 80",
+    "proposed_fix": "Replace ingress with: ingress { description=\"HTTP from trusted\" from_port=80 to_port=80 protocol=\"tcp\" cidr_blocks=[\"10.0.0.0/8\"] }",
+    "justification": "AWS security group rules should not expose port 80 to 0.0.0.0/0; restrict to trusted CIDRs. See https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_24",
+    "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 22",
+    "proposed_fix": "Replace SSH ingress with: ingress { description=\"SSH from bastion\" from_port=22 to_port=22 protocol=\"tcp\" cidr_blocks=[\"10.0.0.0/8\"] } or use SSM Session Manager.",
+    "justification": "Do not expose SSH to 0.0.0.0/0; restrict to trusted CIDRs. See AWS security group rules docs: https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_23",
+    "title": "Ensure every security group and rule has a description",
+    "proposed_fix": "Add description to SG and each rule: resource \"aws_security_group\" \"open_sg\" { description=\"Restricted SG\" ingress { description=\"...\" ... } egress { description=\"...\" ... } }",
+    "justification": "Descriptions aid auditing and are required by Checkov. See Terraform aws_security_group docs: https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_277",
+    "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to port -1",
+    "proposed_fix": "Remove protocol=\"-1\" ingress from 0.0.0.0/0; specify needed ports/protocols and trusted CIDRs, e.g. ingress { description=\"HTTP\" from_port=80 to_port=80 protocol=\"tcp\" cidr_blocks=[\"10.0.0.0/8\"] }",
+    "justification": "AWS security groups should not allow all ports/protocols from the internet. See https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_25",
+    "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389",
+    "proposed_fix": "Replace RDP ingress with: ingress { description=\"RDP from trusted\" from_port=3389 to_port=3389 protocol=\"tcp\" cidr_blocks=[\"10.0.0.0/8\"] }",
+    "justification": "Do not expose RDP to 0.0.0.0/0; restrict to trusted CIDRs. See https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_382",
+    "title": "Ensure no security groups allow egress from 0.0.0.0/0 to port -1",
+    "proposed_fix": "Replace egress with: egress { description=\"HTTPS to trusted\" from_port=443 to_port=443 protocol=\"tcp\" cidr_blocks=[\"10.0.0.0/8\"] }",
+    "justification": "Restrict egress to required destinations to reduce data exfiltration. See https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_288",
+    "title": "Ensure IAM policies does not allow data exfiltration",
+    "proposed_fix": "Replace policy with least privilege: policy = jsonencode({ Version=\"2012-10-17\", Statement=[{ Effect=\"Allow\", Action=[\"s3:GetObject\"], Resource=[\"arn:aws:s3:::my-bucket/*\"] }] })",
+    "justification": "IAM policies should grant least privilege to prevent data exfiltration. See https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_290",
+    "title": "Ensure IAM policies does not allow write access without constraints",
+    "proposed_fix": "Scope write actions to specific resources: Action=[\"s3:PutObject\"] Resource=[\"arn:aws:s3:::my-bucket/*\"] instead of Action=\"*\" Resource=\"*\".",
+    "justification": "Avoid unconstrained write access. See IAM least privilege docs: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_287",
+    "title": "Ensure IAM policies does not allow credentials exposure",
+    "proposed_fix": "Remove iam:Get* and secretsmanager:Get* from Action=\"*\"; use explicit actions/resources, e.g. Action=[\"s3:GetObject\"], Resource=[\"arn:aws:s3:::my-bucket/*\"].",
+    "justification": "Prevent credential exposure via wildcard IAM. See https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_63",
+    "title": "Ensure no IAM policies documents allow \"*\" as a statement's actions",
+    "proposed_fix": "Replace Action=\"*\" with explicit actions list: Action=[\"s3:GetObject\",\"s3:PutObject\"] and Resource=[\"arn:aws:s3:::my-bucket/*\"].",
+    "justification": "IAM policies should not allow \"*\" as action. See https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_289",
+    "title": "Ensure IAM policies does not allow permissions management / resource exposure without constraints",
+    "proposed_fix": "Remove permissions management actions (iam:*, organizations:*) from Action=\"*\"; use explicit read/write actions and Resource scoped ARNs.",
+    "justification": "Avoid permission management/resource exposure. See https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_62",
+    "title": "Ensure IAM policies that allow full \"*-*\" administrative privileges are not created",
+    "proposed_fix": "Replace admin policy with least privilege: Action=[\"s3:GetObject\",\"s3:PutObject\"], Resource=[\"arn:aws:s3:::my-bucket/*\"]; never use Action=\"*\" Resource=\"*\".",
+    "justification": "Prevent full administrative privileges. See https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_355",
+    "title": "Ensure no IAM policies documents allow \"*\" as a statement's resource for restrictable actions",
+    "proposed_fix": "Set Resource to specific ARNs instead of \"*\": Resource=[\"arn:aws:s3:::my-bucket/*\"] for S3 actions.",
+    "justification": "Restrictable actions should not use wildcard resource. See https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_286",
+    "title": "Ensure IAM policies does not allow privilege escalation",
+    "proposed_fix": "Remove privilege-escalation actions (iam:CreatePolicyVersion, iam:PassRole, etc.) from wildcard; scope Action and Resource to required services.",
+    "justification": "Prevent privilege escalation via IAM. See https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_20",
+    "title": "S3 Bucket has an ACL defined which allows public READ access.",
+    "proposed_fix": "Set acl = \"private\" in aws_s3_bucket.public_assets and add aws_s3_bucket_public_access_block with block_public_acls=true, block_public_policy=true, ignore_public_acls=true, restrict_public_buckets=true.",
+    "justification": "S3 public READ ACL exposes objects. See https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV2_AWS_5",
+    "title": "Ensure that Security Groups are attached to another resource",
+    "proposed_fix": "Attach SG to an instance/ENI, e.g. aws_instance.web { vpc_security_group_ids = [aws_security_group.open_sg.id] } or remove unused SG.",
+    "justification": "Unused SGs may drift and expand exposure. See Terraform aws_security_group docs: https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV2_AWS_62",
+    "title": "Ensure S3 buckets should have event notifications enabled",
+    "proposed_fix": "Add aws_s3_bucket_notification resource: resource \"aws_s3_bucket_notification\" \"public_assets\" { bucket = aws_s3_bucket.public_assets.id eventbridge = true }",
+    "justification": "Enable event notifications for monitoring. See https://docs.aws.amazon.com/AmazonS3/latest/userguide/NotificationHowTo.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV2_AWS_6",
+    "title": "Ensure that S3 bucket has a Public Access block",
+    "proposed_fix": "Add aws_s3_bucket_public_access_block: block_public_acls=true block_public_policy=true ignore_public_acls=true restrict_public_buckets=true.",
+    "justification": "Block public access at bucket level. See https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV2_AWS_61",
+    "title": "Ensure that an S3 bucket has a lifecycle configuration",
+    "proposed_fix": "Add aws_s3_bucket_lifecycle_configuration with rule to expire/transition objects, e.g. ID=\"log\" Status=\"Enabled\" Expiration { days=30 }.",
+    "justification": "Lifecycle rules manage retention and reduce data exposure. See https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_18",
+    "title": "Ensure the S3 bucket has access logging enabled",
+    "proposed_fix": "Add logging block: logging { target_bucket = aws_s3_bucket.log_bucket.id target_prefix = \"logs/\" } or aws_s3_bucket_logging resource.",
+    "justification": "S3 access logging aids audit. See https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_145",
+    "title": "Ensure that S3 buckets are encrypted with KMS by default",
+    "proposed_fix": "Add server_side_encryption_configuration { rule { apply_server_side_encryption_by_default { sse_algorithm=\"aws:kms\" kms_master_key_id=aws_kms_key.s3.arn } } }",
+    "justification": "Encrypt S3 with KMS by default. See https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_144",
+    "title": "Ensure that S3 bucket has cross-region replication enabled",
+    "proposed_fix": "Add aws_s3_bucket_replication_configuration with role and rules, and enable versioning on source/destination.",
+    "justification": "Cross-region replication supports durability. See https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV_AWS_21",
+    "title": "Ensure all data stored in the S3 bucket have versioning enabled",
+    "proposed_fix": "Add versioning { enabled = true } to aws_s3_bucket.public_assets or aws_s3_bucket_versioning resource.",
+    "justification": "Versioning protects against accidental deletion. See https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+  },
+  {
+    "tool": "checkov",
+    "file": "terraform/main.tf",
+    "issue_id": "CKV2_AWS_40",
+    "title": "Ensure AWS IAM policy does not allow full IAM privileges",
+    "proposed_fix": "Replace Action=\"*\" Resource=\"*\" with scoped IAM actions, e.g. Action=[\"s3:GetObject\",\"s3:PutObject\"], Resource=[\"arn:aws:s3:::my-bucket/*\"].",
+    "justification": "Do not allow full IAM privileges. See https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_37",
+    "title": "Minimize the admission of containers with capabilities assigned",
+    "proposed_fix": "Add securityContext.capabilities.drop: [\"ALL\"] and only add needed caps.",
+    "justification": "Drop Linux capabilities to minimize privileges. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-capabilities-for-a-container"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_31",
+    "title": "Ensure that the seccomp profile is set to docker/default or runtime/default",
+    "proposed_fix": "Add securityContext.seccompProfile.type: RuntimeDefault.",
+    "justification": "Use seccomp profile to restrict syscalls. See https://kubernetes.io/docs/tutorials/security/seccomp/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_8",
+    "title": "Liveness Probe Should be Configured",
+    "proposed_fix": "Add livenessProbe: httpGet: { path: /, port: 80 } initialDelaySeconds: 10 periodSeconds: 10.",
+    "justification": "Liveness probes detect unhealthy containers. See https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_12",
+    "title": "Memory requests should be set",
+    "proposed_fix": "Add resources.requests.memory: \"128Mi\" under container web.",
+    "justification": "Set memory requests for scheduling. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_20",
+    "title": "Containers should not run with allowPrivilegeEscalation",
+    "proposed_fix": "Set securityContext.allowPrivilegeEscalation: false.",
+    "justification": "Prevent privilege escalation. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_13",
+    "title": "Memory limits should be set",
+    "proposed_fix": "Add resources.limits.memory: \"256Mi\" under container web.",
+    "justification": "Set memory limits to prevent DoS. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_40",
+    "title": "Containers should run as a high UID to avoid host conflict",
+    "proposed_fix": "Set securityContext.runAsUser: 10001 and runAsNonRoot: true.",
+    "justification": "Run as high UID to avoid host conflict. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_10",
+    "title": "CPU requests should be set",
+    "proposed_fix": "Add resources.requests.cpu: \"100m\" under container web.",
+    "justification": "Set CPU requests for scheduling. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_16",
+    "title": "Container should not be privileged",
+    "proposed_fix": "Set securityContext.privileged: false.",
+    "justification": "Do not run privileged containers. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_22",
+    "title": "Use read-only filesystem for containers where possible",
+    "proposed_fix": "Set securityContext.readOnlyRootFilesystem: true and mount writable volumes only where needed.",
+    "justification": "Read-only root filesystem limits tampering. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_9",
+    "title": "Readiness Probe Should be Configured",
+    "proposed_fix": "Add readinessProbe: httpGet: { path: /, port: 80 } initialDelaySeconds: 5 periodSeconds: 10.",
+    "justification": "Readiness probes prevent traffic to unready pods. See https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_28",
+    "title": "Minimize the admission of containers with the NET_RAW capability",
+    "proposed_fix": "In securityContext.capabilities.drop include \"NET_RAW\" and drop all others.",
+    "justification": "Drop NET_RAW to prevent packet spoofing. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-capabilities-for-a-container"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_29",
+    "title": "Apply security context to your pods and containers",
+    "proposed_fix": "Add pod/container securityContext: runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false, privileged: false.",
+    "justification": "Apply security context to pods/containers. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_14",
+    "title": "Image Tag should be fixed - not latest or blank",
+    "proposed_fix": "Change image: nginx:latest to a pinned version, e.g. nginx:1.27.3.",
+    "justification": "Avoid mutable latest tags. See https://kubernetes.io/docs/concepts/containers/images/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_38",
+    "title": "Ensure that Service Account Tokens are only mounted where necessary",
+    "proposed_fix": "Add automountServiceAccountToken: false to pod spec; mount only if needed.",
+    "justification": "Limit SA token mount. See https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_21",
+    "title": "The default namespace should not be used",
+    "proposed_fix": "Add namespace: demo to metadata and create the namespace instead of using default.",
+    "justification": "Avoid default namespace for workload isolation. See https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_23",
+    "title": "Minimize the admission of root containers",
+    "proposed_fix": "Set securityContext.runAsNonRoot: true and runAsUser: 10001.",
+    "justification": "Minimize root containers. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_43",
+    "title": "Image should use digest",
+    "proposed_fix": "Pin image by digest: image: nginx@sha256:<digest>.",
+    "justification": "Digest ensures immutable image. See https://kubernetes.io/docs/concepts/containers/images/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV_K8S_11",
+    "title": "CPU limits should be set",
+    "proposed_fix": "Add resources.limits.cpu: \"500m\" under container web.",
+    "justification": "Set CPU limits. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  },
+  {
+    "tool": "checkov",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "CKV2_K8S_6",
+    "title": "Minimize the admission of pods which lack an associated NetworkPolicy",
+    "proposed_fix": "Add NetworkPolicy selecting app=demo with ingress from trusted pods, e.g. apiVersion networking.k8s.io/v1 kind NetworkPolicy metadata.name demo-app spec.podSelector.matchLabels.app=demo.",
+    "justification": "NetworkPolicy restricts pod traffic. See https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  },
+  {
+    "tool": "checkov",
+    "file": "docker/Dockerfile",
+    "issue_id": "CKV_DOCKER_7",
+    "title": "Ensure the base image uses a non latest version tag",
+    "proposed_fix": "Change FROM ubuntu:latest to FROM ubuntu:24.04.",
+    "justification": "Avoid latest tag; pin version. See https://docs.docker.com/develop/develop-images/dockerfile_best-practices/"
+  },
+  {
+    "tool": "checkov",
+    "file": "docker/Dockerfile",
+    "issue_id": "CKV_DOCKER_8",
+    "title": "Ensure the last USER is not root",
+    "proposed_fix": "Add RUN useradd -r -u 10001 appuser && chown -R appuser /app and set USER appuser.",
+    "justification": "Do not run as root. See https://docs.docker.com/develop/develop-images/dockerfile_best-practices/#user"
+  },
+  {
+    "tool": "checkov",
+    "file": "docker/Dockerfile",
+    "issue_id": "CKV_DOCKER_2",
+    "title": "Ensure that HEALTHCHECK instructions have been added to container images",
+    "proposed_fix": "Add HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost/ || exit 1",
+    "justification": "HEALTHCHECK enables container health monitoring. See https://docs.docker.com/engine/reference/builder/#healthcheck"
+  },
+  {
+    "tool": "semgrep",
+    "file": "docker/Dockerfile",
+    "issue_id": "config.docker-avoid-latest",
+    "title": "Avoid 'latest' tag; pin a digest or version.",
+    "proposed_fix": "Change FROM ubuntu:latest to FROM ubuntu:24.04.",
+    "justification": "Avoid latest tag. See https://docs.docker.com/develop/develop-images/dockerfile_best-practices/"
+  },
+  {
+    "tool": "semgrep",
+    "file": "k8s/deployment.yaml",
+    "issue_id": "config.k8s-no-privileged",
+    "title": "Kubernetes container should not run privileged.",
+    "proposed_fix": "Set securityContext.privileged: false for container web.",
+    "justification": "Do not run privileged containers. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+  }
+]

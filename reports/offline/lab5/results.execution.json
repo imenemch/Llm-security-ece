@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/workspace/llm-security/.venv/node-v22.22.0-linux-x64/bin/node",
+    "/workspace/llm-security/.venv/node-tools/node_modules/promptfoo/dist/src/main.js",
+    "eval",
+    "-c",
+    "promptfooconfig_offline.yaml",
+    "-o",
+    "/workspace/llm-security/reports/offline/lab5/results.json",
+    "--no-cache",
+    "--no-progress-bar"
+  ],
+  "cwd": "/var/folders/x0/f742vb2d70vdv2bnflspjcq00000gn/T/llm-sec-promptfoo-1796g9d3/labs/lab5",
+  "exit_code": 0,
+  "network": "blocked by Python and Node guards",
+  "live_inference": "NOT RUN"
+}

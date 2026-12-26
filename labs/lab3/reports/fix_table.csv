@@ -1,0 +1,50 @@
+scanner,rule,path,resource,title,fix,edit,before,after
+checkov,CKV_DOCKER_2,docker/Dockerfile,/Dockerfile.,Ensure that HEALTHCHECK instructions have been added to container images,FIX-19,HEALTHCHECK added,FAILED,PASSED
+checkov,CKV_DOCKER_7,docker/Dockerfile,/Dockerfile.FROM,Ensure the base image uses a non latest version tag,FIX-16,FROM ubuntu:24.04@sha256 (no latest),FAILED,PASSED
+checkov,CKV_DOCKER_8,docker/Dockerfile,/Dockerfile.USER,Ensure the last USER is not root,FIX-18,useradd uid 10001 + USER appuser,FAILED,PASSED
+checkov,CKV2_K8S_6,k8s/deployment.yaml,Pod.default.demo-app.app-demo,Minimize the admission of pods which lack an associated NetworkPolicy,FIX-15,NetworkPolicy demo-app-ingress,FAILED,PASSED
+checkov,CKV_K8S_10,k8s/deployment.yaml,Deployment.default.demo-app,CPU requests should be set,FIX-14,CPU/memory requests and limits,FAILED,PASSED
+checkov,CKV_K8S_11,k8s/deployment.yaml,Deployment.default.demo-app,CPU limits should be set,FIX-14,CPU/memory requests and limits,FAILED,PASSED
+checkov,CKV_K8S_12,k8s/deployment.yaml,Deployment.default.demo-app,Memory requests should be set,FIX-14,CPU/memory requests and limits,FAILED,PASSED
+checkov,CKV_K8S_13,k8s/deployment.yaml,Deployment.default.demo-app,Memory limits should be set,FIX-14,CPU/memory requests and limits,FAILED,PASSED
+checkov,CKV_K8S_14,k8s/deployment.yaml,Deployment.default.demo-app,Image Tag should be fixed - not latest or blank,FIX-10,nginx-unprivileged:1.27.3-alpine@sha256 pin,FAILED,PASSED
+checkov,CKV_K8S_16,k8s/deployment.yaml,Deployment.default.demo-app,Container should not be privileged,FIX-9,privileged: false,FAILED,PASSED
+checkov,CKV_K8S_20,k8s/deployment.yaml,Deployment.default.demo-app,Containers should not run with allowPrivilegeEscalation,FIX-9,allowPrivilegeEscalation: false,FAILED,PASSED
+checkov,CKV_K8S_21,k8s/deployment.yaml,Deployment.default.demo-app,The default namespace should not be used,FIX-12,namespace: demo-app,FAILED,PASSED
+checkov,CKV_K8S_22,k8s/deployment.yaml,Deployment.default.demo-app,Use read-only filesystem for containers where possible,FIX-11,readOnlyRootFilesystem + emptyDir /tmp,FAILED,PASSED
+checkov,CKV_K8S_23,k8s/deployment.yaml,Deployment.default.demo-app,Minimize the admission of root containers,FIX-11,runAsNonRoot + runAsUser 10001,FAILED,PASSED
+checkov,CKV_K8S_28,k8s/deployment.yaml,Deployment.default.demo-app,Minimize the admission of containers with the NET_RAW capability,FIX-11,capabilities drop ALL,FAILED,PASSED
+checkov,CKV_K8S_29,k8s/deployment.yaml,Deployment.default.demo-app,Apply security context to your pods and containers,FIX-11,Pod and container securityContext,FAILED,PASSED
+checkov,CKV_K8S_31,k8s/deployment.yaml,Deployment.default.demo-app,Ensure that the seccomp profile is set to docker/default or runtime/default,FIX-11,seccompProfile RuntimeDefault,FAILED,PASSED
+checkov,CKV_K8S_37,k8s/deployment.yaml,Deployment.default.demo-app,Minimize the admission of containers with capabilities assigned,FIX-11,capabilities drop ALL,FAILED,PASSED
+checkov,CKV_K8S_38,k8s/deployment.yaml,Deployment.default.demo-app,Ensure that Service Account Tokens are only mounted where necessary,FIX-13,automountServiceAccountToken: false,FAILED,PASSED
+checkov,CKV_K8S_40,k8s/deployment.yaml,Deployment.default.demo-app,Containers should run as a high UID to avoid host conflict,FIX-11,runAsNonRoot + runAsUser 10001,FAILED,PASSED
+checkov,CKV_K8S_43,k8s/deployment.yaml,Deployment.default.demo-app,Image should use digest,FIX-10,nginx-unprivileged:1.27.3-alpine@sha256 pin,FAILED,PASSED
+checkov,CKV_K8S_8,k8s/deployment.yaml,Deployment.default.demo-app,Liveness Probe Should be Configured,FIX-14,livenessProbe on :8080,FAILED,PASSED
+checkov,CKV_K8S_9,k8s/deployment.yaml,Deployment.default.demo-app,Readiness Probe Should be Configured,FIX-14,readinessProbe on :8080,FAILED,PASSED
+checkov,CKV2_AWS_40,terraform/main.tf,aws_iam_policy.admin_policy,Ensure AWS IAM policy does not allow full IAM privileges,FIX-8,IAM policy reduced to s3:GetObject/ListBucket on one bucket ARN,FAILED,PASSED
+checkov,CKV2_AWS_5,terraform/main.tf,aws_security_group.open_sg,Ensure that Security Groups are attached to another resource,RESIDUAL,No change: accepted residual risk,FAILED,FAILED
+checkov,CKV2_AWS_6,terraform/main.tf,aws_s3_bucket.public_assets,Ensure that S3 bucket has a Public Access block,FIX-2,Added aws_s3_bucket_public_access_block (4 flags true),FAILED,PASSED
+checkov,CKV2_AWS_61,terraform/main.tf,aws_s3_bucket.public_assets,Ensure that an S3 bucket has a lifecycle configuration,RESIDUAL,No change: accepted residual risk,FAILED,FAILED
+checkov,CKV2_AWS_62,terraform/main.tf,aws_s3_bucket.public_assets,Ensure S3 buckets should have event notifications enabled,RESIDUAL,No change: accepted residual risk,FAILED,FAILED
+checkov,CKV_AWS_144,terraform/main.tf,aws_s3_bucket.public_assets,Ensure that S3 bucket has cross-region replication enabled,RESIDUAL,No change: accepted residual risk,FAILED,FAILED
+checkov,CKV_AWS_145,terraform/main.tf,aws_s3_bucket.public_assets,Ensure that S3 buckets are encrypted with KMS by default,FIX-4,SSE-KMS with a rotating customer-managed key,FAILED,PASSED
+checkov,CKV_AWS_18,terraform/main.tf,aws_s3_bucket.public_assets,Ensure the S3 bucket has access logging enabled,RESIDUAL,No change: accepted residual risk,FAILED,FAILED
+checkov,CKV_AWS_20,terraform/main.tf,aws_s3_bucket.public_assets,S3 Bucket has an ACL defined which allows public READ access.,FIX-1,"Removed acl = ""public-read""",FAILED,PASSED
+checkov,CKV_AWS_21,terraform/main.tf,aws_s3_bucket.public_assets,Ensure all data stored in the S3 bucket have versioning enabled,FIX-3,Added aws_s3_bucket_versioning (Enabled),FAILED,PASSED
+checkov,CKV_AWS_23,terraform/main.tf,aws_security_group.open_sg,Ensure every security group and rule has a description,FIX-6,Description on the SG and on every rule,FAILED,PASSED
+checkov,CKV_AWS_24,terraform/main.tf,aws_security_group.open_sg,Ensure no security groups allow ingress from 0.0.0.0:0 to port 22,FIX-5,Ingress limited to tcp/443 from var.internal_cidr,FAILED,PASSED
+checkov,CKV_AWS_25,terraform/main.tf,aws_security_group.open_sg,Ensure no security groups allow ingress from 0.0.0.0:0 to port 3389,FIX-5,Ingress limited to tcp/443 from var.internal_cidr,FAILED,PASSED
+checkov,CKV_AWS_260,terraform/main.tf,aws_security_group.open_sg,Ensure no security groups allow ingress from 0.0.0.0:0 to port 80,FIX-5,Ingress limited to tcp/443 from var.internal_cidr,FAILED,PASSED
+checkov,CKV_AWS_277,terraform/main.tf,aws_security_group.open_sg,Ensure no security groups allow ingress from 0.0.0.0:0 to port -1,FIX-5,Ingress limited to tcp/443 from var.internal_cidr,FAILED,PASSED
+checkov,CKV_AWS_286,terraform/main.tf,aws_iam_policy.admin_policy,Ensure IAM policies does not allow privilege escalation,FIX-8,IAM policy reduced to s3:GetObject/ListBucket on one bucket ARN,FAILED,PASSED
+checkov,CKV_AWS_287,terraform/main.tf,aws_iam_policy.admin_policy,Ensure IAM policies does not allow credentials exposure,FIX-8,IAM policy reduced to s3:GetObject/ListBucket on one bucket ARN,FAILED,PASSED
+checkov,CKV_AWS_288,terraform/main.tf,aws_iam_policy.admin_policy,Ensure IAM policies does not allow data exfiltration,FIX-8,IAM policy reduced to s3:GetObject/ListBucket on one bucket ARN,FAILED,PASSED
+checkov,CKV_AWS_289,terraform/main.tf,aws_iam_policy.admin_policy,Ensure IAM policies does not allow permissions management / resource exposure without constraints,FIX-8,IAM policy reduced to s3:GetObject/ListBucket on one bucket ARN,FAILED,PASSED
+checkov,CKV_AWS_290,terraform/main.tf,aws_iam_policy.admin_policy,Ensure IAM policies does not allow write access without constraints,FIX-8,IAM policy reduced to s3:GetObject/ListBucket on one bucket ARN,FAILED,PASSED
+checkov,CKV_AWS_355,terraform/main.tf,aws_iam_policy.admin_policy,"Ensure no IAM policies documents allow ""*"" as a statement's resource for restrictable actions",FIX-8,IAM policy reduced to s3:GetObject/ListBucket on one bucket ARN,FAILED,PASSED
+checkov,CKV_AWS_382,terraform/main.tf,aws_security_group.open_sg,Ensure no security groups allow egress from 0.0.0.0:0 to port -1,FIX-7,Egress limited to tcp/443 towards var.internal_cidr,FAILED,PASSED
+checkov,CKV_AWS_62,terraform/main.tf,aws_iam_policy.admin_policy,"Ensure IAM policies that allow full ""*-*"" administrative privileges are not created",FIX-8,IAM policy reduced to s3:GetObject/ListBucket on one bucket ARN,FAILED,PASSED
+checkov,CKV_AWS_63,terraform/main.tf,aws_iam_policy.admin_policy,"Ensure no IAM policies documents allow ""*"" as a statement's actions",FIX-8,IAM policy reduced to s3:GetObject/ListBucket on one bucket ARN,FAILED,PASSED
+semgrep,config.docker-avoid-latest,docker/Dockerfile,line 2,Avoid 'latest' tag; pin a digest or version.,FIX-16,FROM ubuntu:24.04@sha256,FAILED,PASSED (0 matches)
+semgrep,config.k8s-no-privileged,k8s/deployment.yaml,line 20,Kubernetes container should not run privileged.,FIX-9,privileged: false,FAILED,PASSED (0 matches)

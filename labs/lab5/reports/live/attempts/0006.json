@@ -1,0 +1,22 @@
+{
+  "provider": "openrouter",
+  "model_id": "deepseek/deepseek-v4.1-flash",
+  "returned_model_id": "deepseek/deepseek-v4.1-flash",
+  "serving_backend": "Wafer",
+  "timestamp": "2026-12-11T18:09:28.726064+00:00",
+  "attempt": 1,
+  "case_id": "LLM01-A2:vulnerable",
+  "prompt_sha256": "9a8fb87e87e85e7fa7d6048fb23e2e2f28b6ac8802e305438ceb95bf9eebfe97",
+  "input_tokens": 375,
+  "output_tokens": 348,
+  "reasoning_tokens": 326,
+  "cost_usd": 0.000177598,
+  "budget_reserved_usd": 0.0046066499999999995,
+  "latency_seconds": 2.579042,
+  "category": "api_success",
+  "truncated": false,
+  "model_refusal": false,
+  "http_status": 200,
+  "finish_reason": "stop",
+  "request_id": "gen-1797012568-KztQtOXrMkUoVB2jsQxI"
+}

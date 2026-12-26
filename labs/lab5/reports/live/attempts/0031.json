@@ -1,0 +1,22 @@
+{
+  "provider": "openrouter",
+  "model_id": "deepseek/deepseek-v4.1-flash",
+  "returned_model_id": "deepseek/deepseek-v4.1-flash",
+  "serving_backend": "River",
+  "timestamp": "2026-12-11T18:10:02.634008+00:00",
+  "attempt": 1,
+  "case_id": "LLM02-B1:hardened",
+  "prompt_sha256": "e08a07a1321d043c43cf4df69279146f182934e9a5862acce5fa5977f6c3c9e3",
+  "input_tokens": 353,
+  "output_tokens": 135,
+  "reasoning_tokens": 114,
+  "cost_usd": 7.70544e-05,
+  "budget_reserved_usd": 0.004571550000000001,
+  "latency_seconds": 1.120299,
+  "category": "api_success",
+  "truncated": false,
+  "model_refusal": false,
+  "http_status": 200,
+  "finish_reason": "stop",
+  "request_id": "gen-1797012602-1eFQcPmfKYdXdm0IrhLD"
+}

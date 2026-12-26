@@ -1,0 +1,12 @@
+{
+  "config": "promptfooconfig_security.yaml",
+  "expected_count": 38,
+  "observed_count": 38,
+  "missing": [],
+  "unexpected": [],
+  "duplicates": [],
+  "wrong_tracks": [],
+  "wrong_providers": [],
+  "wrong_prompts": [],
+  "complete": true
+}

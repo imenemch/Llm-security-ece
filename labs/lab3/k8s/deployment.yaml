@@ -1,0 +1,78 @@
+# Lab 3 remediation (reviewed manually; see LAB3_REPORT.md, fix table).
+# Teaching fixture only: never applied to a cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+  namespace: demo-app                  # FIX-12 (CKV_K8S_21): not the default namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    metadata:
+      labels:
+        app: demo
+    spec:
+      automountServiceAccountToken: false   # FIX-13 (CKV_K8S_38)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001                    # FIX-11 (CKV_K8S_23, CKV_K8S_40)
+        seccompProfile:
+          type: RuntimeDefault              # FIX-11 (CKV_K8S_31)
+      containers:
+      - name: web
+        # FIX-10 (CKV_K8S_14, CKV_K8S_43): unprivileged nginx build, version tag + digest
+        # (digest read from Docker Hub for this exact tag on 2026-12-11).
+        image: nginxinc/nginx-unprivileged:1.27.3-alpine@sha256:9e7238f579a54582263a960d1b0094b4a3ecce641342eda3f8e2ff82b1703d2b
+        imagePullPolicy: Always
+        securityContext:
+          privileged: false                 # FIX-9 (CKV_K8S_16, semgrep k8s-no-privileged)
+          allowPrivilegeEscalation: false   # FIX-9 (CKV_K8S_20)
+          readOnlyRootFilesystem: true      # FIX-11 (CKV_K8S_22)
+          runAsNonRoot: true
+          runAsUser: 10001
+          capabilities:
+            drop: ["ALL"]                   # FIX-11 (CKV_K8S_28, CKV_K8S_37)
+        ports:
+        - containerPort: 8080               # unprivileged port: no root needed
+        resources:                          # FIX-14 (CKV_K8S_10/11/12/13)
+          requests:
+            cpu: 100m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:                      # FIX-14 (CKV_K8S_8)
+          httpGet:
+            path: /
+            port: 8080
+        readinessProbe:                     # FIX-14 (CKV_K8S_9)
+          httpGet:
+            path: /
+            port: 8080
+        volumeMounts:
+        - name: tmp                         # writable scratch space for the read-only root FS
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+# FIX-15 (CKV2_K8S_6): default-deny style policy; only same-namespace pods reach 8080.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: demo-app-ingress
+  namespace: demo-app
+spec:
+  podSelector:
+    matchLabels:
+      app: demo
+  policyTypes: ["Ingress"]
+  ingress:
+  - from:
+    - podSelector: {}
+    ports:
+    - protocol: TCP
+      port: 8080

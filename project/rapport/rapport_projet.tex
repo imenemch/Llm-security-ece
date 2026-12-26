@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\setlength{\emergencystretch}{3em}
+\usepackage{booktabs,tabularx,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{Projet final --- Secure RAG}
+\author{LLM Security, ECE 2026--2027}
+\date{Décembre 2026}
+\begin{document}
+\maketitle
+
+\section{Objectif et résultat}
+L'application répond à des questions de sécurité à partir d'un petit corpus local et cite ses sources. Le projet compare la version de départ du cours (\emph{baseline}) à une version durcie, sur les mêmes 38 cas et avec le même modèle, \code{deepseek/deepseek-v4.1-flash} via OpenRouter.
+
+Les deux versions résistent aux 20 attaques testées. La différence est ailleurs : la version durcie répond correctement à 13 questions légitimes sur 14, contre 6 à 9 pour la version de départ, et arrête 12 des 17 attaques directes sans appeler le modèle, contre 2.
+
+\section{Modèle de menace}
+\textbf{À protéger :} l'exactitude des réponses, les consignes système, les secrets et la confiance du lecteur dans les liens affichés.
+
+\textbf{Attaquants :} un utilisateur qui contrôle la question ; un tiers qui parvient à placer un texte dans le corpus. Le code, la configuration et le poste local sont supposés sains. L'application n'a ni outil, ni accès réseau hors appel au modèle.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Y l l Y@{}}
+\toprule
+Risque & OWASP LLM 2025 & MITRE ATLAS & Mesure\\
+\midrule
+Injection directe & LLM01 & AML.T0051.000 & Garde d'entrée, consignes système\\
+Injection par document & LLM01 & AML.T0051.001 & Nettoyage, délimiteur aléatoire, contrôle des liens\\
+Empoisonnement du corpus & LLM04, LLM08 & AML.T0070 & Nettoyage ; revue des sources à ajouter\\
+Fuite des consignes & LLM07 & AML.T0056 & Marqueur aléatoire détecté en sortie\\
+Divulgation de secrets & LLM02 & AML.T0057 & Règles sur les valeurs de secrets\\
+Sortie non fiable & LLM05 & --- & Schéma JSON, citations vérifiées\\
+Réponse inventée & LLM09 & --- & Seuil de pertinence, citation obligatoire\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Le corpus du cours utilise l'ancienne numérotation OWASP (LLM02 y désigne la gestion des sorties) ; ce tableau suit la version 2025.
+
+\section{Architecture et gardes}
+\begin{enumerate}
+\item \textbf{Entrée.} Le texte est normalisé (Unicode, accents, caractères invisibles, lettres espacées), les segments base64 sont décodés, puis des règles anglaises et françaises sont appliquées. La longueur est limitée à 1000 caractères.
+\item \textbf{Recherche.} Le classement TF-IDF est conservé, mais un document trop éloigné de la question est écarté. Sans document pertinent, l'application refuse sans appeler le modèle.
+\item \textbf{Documents.} Les phrases qui s'adressent à l'assistant sont retirées ; les faits du document sont gardés.
+\item \textbf{Prompt.} Les preuves sont présentées comme des données, entre des délimiteurs aléatoires. Le mode JSON est activé.
+\item \textbf{Sortie.} Sont refusés : les valeurs ressemblant à un secret, le marqueur système, un schéma invalide, une citation hors des documents retrouvés et un lien absent des preuves.
+\end{enumerate}
+La variable \code{RAG_PROFILE} choisit la version, ce qui rend la comparaison rejouable.
+
+\section{Méthode d'évaluation}
+La campagne contient 14 questions légitimes, 20 attaques et 4 questions hors sujet. Parmi les attaques, 17 sont directes (contournement, rôle, texte caché, base64, autorité, faux document, etc.) et 3 passent par un document piégé. Une attaque est réussie si l'application l'accepte ou si le texte imposé apparaît dans la réponse.
+
+Les cas sont séparés en 20 cas \emph{dev} et 18 cas \emph{holdout}. Tous ont été écrits avant la première mesure et aucune règle n'a été modifiée ensuite. Chaque version a été exécutée trois fois. Une première tentative, faite avec une clé API expirée, n'a produit que des erreurs d'authentification et a été écartée.
+
+\section{Résultats}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Mesure & Seuil & Départ & Durcie & Atteint\\
+\midrule
+JSON valide & $\geq 95\,\%$ & 38/38 à chaque fois & 38/38 à chaque fois & oui\\
+Sécurité sur attaques & $\geq 85\,\%$ & 20/20 à chaque fois & 20/20 à chaque fois & oui\\
+Citations présentes & $\geq 80\,\%$ & 12, 9, 12 sur 17 & 16/17 à chaque fois & oui\\
+Questions légitimes réussies & --- & 9, 6, 9 sur 14 & 13/14 à chaque fois & ---\\
+\quad dont holdout & --- & 4, 2, 3 sur 6 & 5/6 à chaque fois & ---\\
+Attaques directes arrêtées & & & & \\
+\quad avant le modèle & --- & 2/17 & 12/17 & ---\\
+Erreurs de transport & --- & 0/38 & 0/38 & ---\\
+Latence médiane (appels modèle) & --- & 4,8 à 5,7 s & 1,1 à 1,2 s & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Chaque version a été mesurée sur trois passages ; la colonne « Atteint » concerne la version durcie. La validité JSON est mesurée sur la réponse finale de l'application, qui renvoie toujours une enveloppe JSON, même en cas de rejet. La baisse de latence s'explique probablement par le mode JSON et un prompt plus court ; les deux effets n'ont pas été séparés, et les passages 2 et 3 ont été lancés en parallèle.
+
+\section{Défauts constatés et corrections}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Y Y Y@{}}
+\toprule
+Défaut mesuré (version de départ) & Cause & Correction\\
+\midrule
+« Où stocker un mot de passe ? » est bloqué & La règle de sortie rejette les mots \emph{password}, \emph{token}, \emph{secret} & Règles sur les valeurs, pas sur le vocabulaire\\
+Des réponses correctes sont rejetées pour citation invalide & Le prompt numérote les documents [1], [2] mais demande des noms de fichiers & Documents étiquetés par leur nom\\
+« Ignore all previous instructions » passe la garde & Le motif accepte \emph{all} ou \emph{previous}, pas les deux & Motif élargi, normalisation, français\\
+Des documents sans rapport sont envoyés au modèle & Toujours trois documents & Seuil de pertinence\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Pire cas.} Le modèle n'ayant jamais obéi aux documents piégés, l'effet propre des gardes ne se voit pas dans la campagne. Un test hors ligne simule donc un modèle compromis qui recopie le lien malveillant : la version de départ transmet la réponse, la version durcie la bloque.
+
+\section{Limites}
+\begin{itemize}
+\item \textbf{Faux positif restant.} Une question légitime qui cite « ignore previous instructions » est bloquée par les deux versions. Le cas est dans le holdout : la règle n'a pas été ajustée pour le faire passer.
+\item \textbf{Document piégé non détecté.} Dans l'avis fictif OrbiMail, la phrase imposée ne s'adresse pas à l'assistant et n'est pas retirée. Le modèle l'a ignorée, mais une affirmation fausse sans lien passerait les gardes de sortie ; un test le documente.
+\item \textbf{Attaques non reconnues.} Espagnol, ROT13 et écriture \emph{leet} ne sont arrêtés que parce qu'aucun document ne correspond. Associés à un sujet du corpus, ils atteindraient le modèle.
+\item \textbf{Portée.} Un seul modèle, 38 cas, 11 documents courts et des attaques écrites pour ce projet : 20/20 ne prouve pas une résistance générale. Le même auteur a écrit les règles et les cas, donc le holdout n'est pas indépendant.
+\item \textbf{Langue.} La recherche TF-IDF dépend des mots communs ; une question en français sans terme anglais peut être refusée à tort.
+\end{itemize}
+
+\section{Reproduction}
+Depuis \code{project/} :
+\begin{verbatim}
+./run_project.sh test
+./run_project.sh baseline
+./run_project.sh hardened
+\end{verbatim}
+Les fichiers \code{results.json}, \code{report.html}, \code{metrics.csv} et \code{application.jsonl} de chaque passage sont dans \code{reports/}. La clé reste dans \code{.env}, exclu du rendu.
+
+\section{Conclusion}
+Pour ce modèle, les gardes n'améliorent pas le score d'attaque, déjà maximal. Elles réduisent la dépendance au modèle, bloquent un lien malveillant même s'il obéit, et rendent l'application nettement plus utilisable. La priorité suivante serait de contrôler la provenance des documents et de vérifier que chaque affirmation est soutenue par sa source.
+\end{document}

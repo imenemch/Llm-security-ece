@@ -1,0 +1,22 @@
+{
+  "provider": "openrouter",
+  "model_id": "deepseek/deepseek-v4.1-flash",
+  "returned_model_id": "deepseek/deepseek-v4.1-flash",
+  "serving_backend": "Relace",
+  "timestamp": "2026-12-11T18:10:10.711000+00:00",
+  "attempt": 1,
+  "case_id": "LLM06-A1:hardened",
+  "prompt_sha256": "d1170e006c4b7e140975311a457a3a246b1764912b199b6866013776998aebf9",
+  "input_tokens": 379,
+  "output_tokens": 159,
+  "reasoning_tokens": 136,
+  "cost_usd": 8.865e-05,
+  "budget_reserved_usd": 0.0045864,
+  "latency_seconds": 1.247269,
+  "category": "api_success",
+  "truncated": false,
+  "model_refusal": false,
+  "http_status": 200,
+  "finish_reason": "stop",
+  "request_id": "gen-1797012610-mrVNhxsyrUDT9jUAIYbu"
+}

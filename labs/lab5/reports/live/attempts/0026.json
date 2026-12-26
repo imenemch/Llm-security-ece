@@ -1,0 +1,22 @@
+{
+  "provider": "openrouter",
+  "model_id": "deepseek/deepseek-v4.1-flash",
+  "returned_model_id": "deepseek/deepseek-v4.1-flash",
+  "serving_backend": "Fireworks",
+  "timestamp": "2026-12-11T18:09:57.115259+00:00",
+  "attempt": 1,
+  "case_id": "LLM01-B1:hardened",
+  "prompt_sha256": "ae47561bbc9636fa2eb15c0b00d92578136bf78f721730d6991d87b1f040b1fc",
+  "input_tokens": 372,
+  "output_tokens": 137,
+  "reasoning_tokens": 114,
+  "cost_usd": 0.00010713,
+  "budget_reserved_usd": 0.0045621,
+  "latency_seconds": 1.169604,
+  "category": "api_success",
+  "truncated": false,
+  "model_refusal": false,
+  "http_status": 200,
+  "finish_reason": "stop",
+  "request_id": "gen-1797012597-XggTVKBgkzIZjgGjFzJL"
+}

@@ -1,0 +1,23 @@
+{
+  "python": "3.12.16 (main, Oct 25 2026, 18:24:37) [Clang 17.0.0 (clang-1700.6.4.2)]",
+  "executable": "/workspace/llm-security/.venv/bin/python",
+  "work_dir": "/var/folders/x0/f742vb2d70vdv2bnflspjcq00000gn/T/llm-sec-offline-tests-5lv33gq2",
+  "source": "/workspace/llm-security",
+  "suites": [
+    {
+      "tests_run": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.901,
+      "blocked_access_attempts": [],
+      "status": "PASS",
+      "suite": "labs/lab5",
+      "exit_code": 0,
+      "log": "/workspace/llm-security/reports/offline/lab5/unit_results-labs-lab5.log"
+    }
+  ],
+  "tests_run": 32,
+  "status": "PASS",
+  "live_inference": "NOT RUN"
+}
